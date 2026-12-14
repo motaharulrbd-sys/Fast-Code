@@ -76,8 +76,14 @@ pin_submodule "termux-am" "https://github.com/termux/TermuxAm.git" "fdc83ef1f3c7
 SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 if [[ -n "${SDK_ROOT}" && -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]]; then
     yes | "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+    # API 37 platforms carry a minor version: there is no "platforms;android-37" package.
+    # app uses compileSdk 37 + compileSdkMinor 1 (android-37.1), the terminal module
+    # compileSdk 37 with no minor (android-37.0), termux-am compileSdk 36.
+    # Not silenced: if a package name is wrong, fail here with sdkmanager's own message
+    # instead of an obscure Gradle SDK error minutes later.
     "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" \
-        "platforms;android-37" "platforms;android-36" "ndk;27.1.12297006" >/dev/null 2>&1 || true
+        "platforms;android-37.1" "platforms;android-37.0" "platforms;android-36" \
+        "build-tools;37.0.0" "ndk;27.1.12297006"
 fi
 
 APKS_SRC="${ROOT_DIR}/app/build/outputs/apk"
