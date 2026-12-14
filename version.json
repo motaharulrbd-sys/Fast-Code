@@ -1,0 +1,10 @@
+{
+  "version_code": 1,
+  "version_name": "1.0.0",
+  "min_supported_version_code": 1,
+  "changelog": [
+    "FastCode 1.0.0: first FastCode release, based on AntiGem 2.0.8 (GPLv3). All AntiGem features kept: five coding agents, 200+ providers via your own API keys, Linux terminal, code editor, browser, Jarvis voice, Teams, plugins, checkpoints and more",
+    "New FastCode name, icon and package; force-update and admin panel coming via Firebase"
+  ],
+  "is_critical": false
+}
