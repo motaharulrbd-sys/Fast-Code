@@ -50,15 +50,45 @@ CHANNEL=$(python3 "${SCRIPT_DIR}/release_version.py" channel "${ROOT_DIR}/versio
 echo "📦 Version Name: v${VERSION_NAME} (Code: ${VERSION_CODE}, ${CHANNEL})"
 mkdir -p "${OUTPUT_DIR}"
 
+# The Termux sources must be the exact pinned commits this app was written against
+# (termux-app v0.118.1, see termux-terminal-emulator-build/README.md). CI clones the
+# upstream HEAD, whose terminal API has moved on (androidx.annotation, new interface
+# methods) and breaks compilation, so pin both checkouts here before Gradle runs.
+pin_submodule() {
+    local dir="$1" url="$2" sha="$3"
+    if [[ -d "${ROOT_DIR}/${dir}/.git" ]]; then
+        if git -C "${ROOT_DIR}/${dir}" fetch --depth 1 origin "${sha}" 2>/dev/null; then
+            git -C "${ROOT_DIR}/${dir}" checkout -q FETCH_HEAD
+            echo "📌 ${dir} pinned to ${sha}"
+            return 0
+        fi
+    fi
+    rm -rf "${ROOT_DIR:?}/${dir}"
+    git clone -q "${url}" "${ROOT_DIR}/${dir}"
+    git -C "${ROOT_DIR}/${dir}" checkout -q "${sha}"
+    echo "📌 ${dir} cloned and pinned to ${sha}"
+}
+pin_submodule "termux-terminal-emulator" "https://github.com/termux/termux-app.git" "43317b78c920a48254f8846f5e14b5f873faa271"
+pin_submodule "termux-am" "https://github.com/termux/TermuxAm.git" "fdc83ef1f3c70b04a19c04e5acd159609a7e5a1d"
+
+# Make sure the exact SDK platform / NDK the build asks for are installed (CI runners
+# ship a different default set; AGP's own auto-download needs accepted licences).
+SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [[ -n "${SDK_ROOT}" && -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]]; then
+    yes | "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+    "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" \
+        "platforms;android-37" "platforms;android-36" "ndk;27.1.12297006" >/dev/null 2>&1 || true
+fi
+
 APKS_SRC="${ROOT_DIR}/app/build/outputs/apk"
 if [[ "${MODE}" == "release" ]]; then
     echo "🔨 Compiling Release (:app:assembleRelease)..."
-    "${ROOT_DIR}/gradlew" -p "${ROOT_DIR}" :app:assembleRelease "${GRADLE_ARGS[@]}"
+    "${ROOT_DIR}/gradlew" -p "${ROOT_DIR}" :app:assembleRelease --stacktrace "${GRADLE_ARGS[@]}"
     # the release asset; the in-app updater downloads releases/download/v<version>/FastCode-v<version><suffix>.apk
     cp "${APKS_SRC}/release/${ARCHIVE}-release.apk" "${OUTPUT_DIR}/FastCode-v${VERSION_NAME}${SUFFIX}.apk"
 else
     echo "🔨 Compiling Debug (:app:assembleDebug)..."
-    "${ROOT_DIR}/gradlew" -p "${ROOT_DIR}" :app:assembleDebug "${GRADLE_ARGS[@]}"
+    "${ROOT_DIR}/gradlew" -p "${ROOT_DIR}" :app:assembleDebug --stacktrace "${GRADLE_ARGS[@]}"
     cp "${APKS_SRC}/debug/${ARCHIVE}-debug.apk" "${OUTPUT_DIR}/FastCode-v${VERSION_NAME}${SUFFIX}-debug.apk"
 
     # the APK ships the bridge xz-compressed; the uncompressed build is kept under app/build
