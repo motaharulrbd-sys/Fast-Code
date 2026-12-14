@@ -12,6 +12,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 OUTPUT_DIR="${ROOT_DIR}/output"
 
+# Binaries are stored in the repo as .b64 text (connector push limit). CI decodes
+# them but leaves the .b64 files behind, and Android's resource merger rejects
+# e.g. res/mipmap-*/ic_launcher.png.b64 ("file name must end with .xml or .png").
+# Decode anything not yet decoded, then delete every .b64 so only real binaries
+# (res pngs, assets tar.xz, gradle-wrapper.jar, docs images) remain.
+while IFS= read -r -d '' f; do
+    if [[ ! -f "${f%.b64}" ]]; then
+        base64 -d "$f" > "${f%.b64}"
+    fi
+    rm -f "$f"
+done < <(find "${ROOT_DIR}" -name '*.b64' -print0)
+
 MODE="debug"
 ABI="arm64"
 CHROOT=""
