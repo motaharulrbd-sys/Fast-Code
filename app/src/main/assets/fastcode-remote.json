@@ -1,5 +1,5 @@
 {
-  "_comment": "FastCode remote control (admin panel). Fill firebaseProjectId + firebaseApiKey from YOUR Firebase project (Project settings > General > Web API Key). Empty = remote control OFF, app runs normally. See SETUP-BN.md.",
-  "firebaseProjectId": "",
-  "firebaseApiKey": ""
+  "_comment": "FastCode remote control (admin panel) — live project fastcode-67de9.",
+  "firebaseProjectId": "fastcode-67de9",
+  "firebaseApiKey": "AIzaSyAzjFsj2MdfqmGWZkh6CBKc3Hp08NNg6Wc"
 }

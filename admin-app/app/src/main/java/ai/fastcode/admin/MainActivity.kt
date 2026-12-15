@@ -34,9 +34,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 // ====== এখানে আপনার Firebase তথ্য বসান (SETUP-BN.md দেখুন) ======
-private const val FIREBASE_PROJECT_ID = "YOUR_PROJECT_ID"
-private const val FIREBASE_API_KEY = "YOUR_WEB_API_KEY"
-private const val ADMIN_EMAIL = "YOUR_ADMIN_EMAIL"
+private const val FIREBASE_PROJECT_ID = "fastcode-67de9"
+private const val FIREBASE_API_KEY = "AIzaSyAzjFsj2MdfqmGWZkh6CBKc3Hp08NNg6Wc"
+private const val ADMIN_EMAIL = "motaharul.r.bd@gmail.com"
 // =================================================================
 
 /**
